@@ -1,0 +1,243 @@
+databaseChangeLog:
+  - changeSet: 
+      id: baseline-0
+      author: rohara
+      changes:
+        - createTable:
+            tableName: revinfo
+            columns:
+              - column: 
+                  name: rev
+                  type: INT
+                  autoIncrement: true
+                  constraints:
+                      - nullable: false
+                      - primaryKey: true
+              - column: 
+                  name: revtstmp 
+                  type: BIGINT       
+        - createTable:
+            tableName: role_audit_log
+            columns:
+                - column: 
+                    name: id
+                    type: BIGINT
+                - column: 
+                    name: rev
+                    type: INT
+                    constraints: 
+                        - referencedTableName: revinfo
+                        - foreignKeyName: fk_role_audit_log_revinfo
+                        - referencedColumnNames: rev
+                        - nullable: false
+                - column:
+                    name: revtype
+                    type: SMALLINT
+                    constraints:
+                        - nullable: false
+                - column:
+                    name: role_name
+                    type: VARCHAR(255)                   
+                - column:
+                    name: description
+                    type: VARCHAR(255)   
+        - createTable:
+            tableName: person_audit_log
+            columns:
+                - column: 
+                    name: id
+                    type: BIGINT
+                - column: 
+                    name: rev
+                    type: INT
+                    constraints: 
+                        - referencedTableName: revinfo
+                        - foreignKeyName: fk_person_audit_log_revinfo
+                        - referencedColumnNames: rev
+                        - nullable: false                       
+                - column:
+                    name: revtype
+                    type: SMALLINT
+                    constraints:
+                        - nullable: false
+                - column: 
+                    name: first_name
+                    type: VARCHAR(255)
+                - column: 
+                    name: last_name
+                    type: VARCHAR(255)
+                - column: 
+                    name: email
+                    type: VARCHAR(255)
+                - column: 
+                    name: username
+                    type: VARCHAR(255)   
+                - column:
+                    name: role_id
+                    type: BIGINT
+                - column:
+                    name: active
+                    type: boolean
+        - createSequence:
+            sequenceName: hibernate_sequence
+            incrementBy: 1
+            startValue: 1	
+  - changeSet:
+      id: baseline-1
+      author: jladner
+      changes:
+        - createTable:
+            tableName: role
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    - primaryKey: true
+              - column:
+                  name: role_name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+        - insert:
+            tableName: role
+            columns:
+              - column:
+                  name: role_name
+                  value: Administrator
+              - column:
+                  name: description
+                  value: Administers the systems and user.
+        - insert:
+            tableName: role
+            columns:
+              - column:
+                  name: role_name
+                  value: Supervisor
+              - column:
+                  name: description
+                  value: Approves updates to Sponsoring Agencies.
+        - insert:
+            tableName: role
+            columns:
+              - column:
+                  name: role_name
+                  value: ReadOnly
+              - column:
+                  name: description
+                  value: Performs basic searches for Sponsoring Agencies.
+        - insert:
+            tableName: role
+            columns:
+              - column:
+                  name: role_name
+                  value: DataEntry
+              - column:
+                  name: description
+                  value: Does basic data entry for Sponsoring Agencies.                  
+  - changeSet:
+      id: baseline-2
+      author: jladner
+      changes:
+        - createTable:
+            tableName: person
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    - primaryKey: true
+              - column:
+                  name: first_name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: email
+                  type: varchar(255)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: username
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: password
+                  type: varchar(255)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: role_id
+                  type: BIGINT
+                  constraints:
+                      foreignKeyName: fk_person_role
+                      references: role(id)
+        - addUniqueConstraint:
+            columnNames: username
+            tableName: person
+            constraintName: username_constraint
+  - changeSet:
+      id: baseline-3a
+      author: jladner
+      changes:
+      #password is password
+      - sql:
+          sql: insert into person (first_name, last_name, username, password, role_id) values ('Administrator', 'System', 'admin', '$2a$10$YXE/3zvKeBs9E0DV2BhSIubqXdSy0vIN1bxx0QvZezzrju21RZrvm', (select id from role where role_name = 'Administrator'));
+  - changeSet:
+      id: baseline-3b
+      author: jladner
+      changes:
+      #password is password
+      - sql:
+          sql: insert into person (first_name, last_name, username, password, role_id) values ('Super', 'Visor', 'supervisor', '$2a$10$YXE/3zvKeBs9E0DV2BhSIubqXdSy0vIN1bxx0QvZezzrju21RZrvm', (select id from role where role_name = 'Supervisor'));
+  - changeSet:
+      id: baseline-3c
+      author: jladner
+      changes:
+      #password is password
+      - sql:
+          sql: insert into person (first_name, last_name, username, password, role_id) values ('Read', 'Only', 'readonly', '$2a$10$YXE/3zvKeBs9E0DV2BhSIubqXdSy0vIN1bxx0QvZezzrju21RZrvm', (select id from role where role_name = 'ReadOnly'));
+  - changeSet:
+      id: baseline-3d
+      author: jladner
+      changes:
+      #password is password
+      - sql:
+          sql: insert into person (first_name, last_name, username, password, role_id) values ('Data', 'Entry', 'dataentry', '$2a$10$YXE/3zvKeBs9E0DV2BhSIubqXdSy0vIN1bxx0QvZezzrju21RZrvm', (select id from role where role_name = 'DataEntry'));
+  - changeSet:
+      id: baseline-5
+      author: jrydberg
+      changes:
+      - sql:
+          sql: update person set email='user@test.com' where id IN (select id from person where email IS NULL)
+  - changeSet:
+      id: baseline-6
+      author: jrydberg
+      changes:
+      - addColumn:
+          tableName: person
+          columns:
+          - column:
+              name: active
+              type: boolean
+              defaultValueBoolean: true
+  - changeSet:
+      id: baseline-7
+      author: fnsimonet
+      changes:
+      - sql:
+          sql: insert into person (first_name, last_name, username, password, role_id, active) values ('Test2', 'Supervisor2', 'supervisor2', '$2a$10$YXE/3zvKeBs9E0DV2BhSIubqXdSy0vIN1bxx0QvZezzrju21RZrvm', (select id from role where role_name = 'Supervisor'), false)
+             

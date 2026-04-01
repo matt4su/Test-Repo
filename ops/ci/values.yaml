@@ -1,0 +1,18 @@
+app:
+  port: 8080
+  readinessProbe:
+    path: /actuator/health
+  livenessProbe:
+    path: /actuator/health
+database:
+  enabled: true
+  type: postgres
+  postgres:
+    secret: users-svc-postgres
+spring:
+  enabled: true
+newrelic:
+  enabled: true
+cluster:
+  route:
+    enabled: true

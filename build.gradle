@@ -1,0 +1,127 @@
+plugins {
+	id 'java'
+	id("org.springframework.boot") version "3.3.1"
+	id("io.spring.dependency-management") version "1.1.5"
+	id 'org.liquibase.gradle' version '2.2.2'
+	id 'io.freefair.lombok' version '8.6'
+    id 'org.sonarqube' version '5.1.0.4882'
+	id 'jacoco'
+}
+
+group = "com.example"
+version = "0.0.1-SNAPSHOT"
+java.sourceCompatibility = JavaVersion.VERSION_17
+java.targetCompatibility = JavaVersion.VERSION_17
+
+repositories {
+    mavenCentral()
+    mavenLocal()
+}
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(17)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+
+def changeLog  = '$projectDir/src/main/resources/db/changelog/db.changelog-master.yaml'
+def dbEndpoint = System.getenv('POSTGRES_ENDPOINT')
+def dbPort = System.getenv('POSTGRES_PORT')
+def dbName = System.getenv('USERS_POSTGRES_DB')
+def dbUser = System.getenv('POSTGRES_USER')
+def dbPassword = System.getenv('POSTGRES_PASSWORD')
+
+liquibase {
+    activities {
+        main {
+            changeLogFile changeLog
+            url 'jdbc:postgresql://' + dbEndpoint + ':' + dbPort + '/' + dbName
+            username dbUser
+            password dbPassword
+            logLevel 'debug'
+        }
+    }
+}
+
+check.dependsOn test
+check.finalizedBy jacocoTestReport
+build.finalizedBy jacocoTestCoverageVerification
+
+
+sonar {
+    properties {
+        property "sonar.coverage.exclusions", "**/*Application.java,**/*Config.java"
+    }
+}
+
+jacocoTestReport {
+    dependsOn test
+    executionData(test)
+    reports {
+        html.destination file("${buildDir}/jacocoHtml")
+    }
+}
+
+jacocoTestCoverageVerification {
+    dependsOn test
+    executionData(test)
+    violationRules {
+        rule {
+            element = 'CLASS'
+            limit {
+                counter = 'LINE'
+                value = 'COVEREDRATIO'
+                minimum = 0.85
+            }
+            // Exclude main app file from coverage verification
+            excludes = [
+                'com.geocent.techdemo.personservice.PersonServiceApplication',
+                'com.geocent.techdemo.personservice.repository.RepositoryConfig',
+                'com.geocent.techdemo.commons.dto.*'
+                ]
+        }
+        rule {
+            element = 'CLASS'
+            limit {
+                counter = 'BRANCH'
+                value = 'COVEREDRATIO'
+                minimum = 1.0
+            }
+            excludes = [
+                'com.geocent.techdemo.personservice.repository.RepositoryConfig',
+                'com.geocent.techdemo.commons.dto.*'
+                ]
+        }
+    }
+}
+
+dependencies {
+	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+	//implementation("org.springframework.boot:spring-boot-starter-security")
+	implementation("org.springframework.boot:spring-boot-starter-data-rest")
+	implementation("org.springframework.boot:spring-boot-starter-actuator")
+//    implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
+    implementation("org.springframework.boot:spring-boot-starter-web")
+	implementation("javax.validation:validation-api:2.0.1.Final")
+	
+	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.6.0")
+	
+	implementation("org.liquibase:liquibase-core")
+	implementation("org.modelmapper:modelmapper:3.2.0")
+	implementation("org.projectlombok:lombok:1.18.34")
+	
+	runtimeOnly("org.postgresql:postgresql:42.7.3")
+	
+	testImplementation("org.springframework.boot:spring-boot-starter-test")
+//	testImplementation("org.springframework.security:spring-security-test")
+	testImplementation("junit:junit")
+	testImplementation("com.h2database:h2")
+
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+

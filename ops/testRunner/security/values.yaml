@@ -1,0 +1,34 @@
+app:
+  env:
+  - name: E2E_PROFILE
+    value: functional
+  - name: E2E_BASE_URL
+    value: https://td-react-web-functional.nonprod.ekagra-finch.com
+  - name: E2E_HEADLESS
+    value: 'false'
+  - name: E2E_SELENIUM_HOST
+    value: td-grid-hub.functional.svc
+  - name: E2E_SELENIUM_PORT
+    value: '4444'
+  - name: E2E_PROXY_ENABLED
+    value: 'true'
+  - name: E2E_PROXY_SERVER
+    value: http://zap.functional.svc:8090
+  - name: E2E_PROXY_BYPASS
+    value: finch-idp-nonprod.auth.us-east-1.amazoncognito.com,d1lcia0inyjsq.cloudfront.net,accounts.google.com,edgedl.me.gvt1.com,update.googleapis.com,optimizationguide-pa.googleapis.com,gstatic.com,redirector.gvt1.com
+  - name: E2E_LOGIN_USERNAME
+    value: admin@test.com
+  - name: E2E_LOGIN_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: app-test-password
+        key: password
+testSuite:
+  image: finch-selenium-tests
+  tag: latest
+  command: ./entrypoint.sh
+  args: run testSecurity
+docker:
+  registryHost: nexus.nonprod.ekagra-finch.com/repository/finch/
+sut:
+  env:
